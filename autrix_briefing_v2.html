@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autrix · Briefing do Agente</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600&family=Cormorant+Garamond:wght@300;400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0d1a;
+    --surface: #111427;
+    --card: #161a2e;
+    --border: #252a45;
+    --border-hover: #4a4fcc;
+    --accent: #6c63ff;
+    --accent2: #4a90d9;
+    --accent-glow: rgba(108,99,255,0.2);
+    --accent-soft: rgba(108,99,255,0.08);
+    --text: #e8eaf6;
+    --muted: #6b7280;
+    --success: #34d399;
+    --tag-bg: rgba(108,99,255,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    padding: 0 0 80px;
+    background-image:
+      radial-gradient(ellipse 80% 40% at 50% -10%, rgba(108,99,255,0.15) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 90% 20%, rgba(74,144,217,0.08) 0%, transparent 60%);
+  }
+
+  /* HEADER */
+  .topbar {
+    background: rgba(11,13,26,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon { display: none; }
+
+  .logo-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 400;
+    font-size: 18px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.9);
+  }
+
+  .beta-badge { display: none; }
+
+  .topbar-right {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* PROGRESS */
+  .progress-bar {
+    height: 2px;
+    background: var(--border);
+    position: sticky;
+    top: 69px;
+    z-index: 99;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--accent), var(--accent2));
+    width: 0%;
+    transition: width 0.4s ease;
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  /* CONTAINER */
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 52px 24px 0;
+  }
+
+  /* HERO */
+  .hero {
+    margin-bottom: 52px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--tag-bg);
+    border: 1px solid rgba(108,99,255,0.25);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 20px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 6px var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 6vw, 3.6rem);
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    letter-spacing: 0.02em;
+    background: linear-gradient(135deg, #e8eaf6 30%, #6c63ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 500px;
+  }
+
+  /* STEPS */
+  .steps-nav {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .step-dot {
+    width: 28px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .step-dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .step-dot.done { background: var(--success); }
+
+  /* SECTIONS */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .section-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(108,99,255,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .section-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    margin-bottom: 16px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .card:focus-within {
+    border-color: var(--border-hover);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  .q-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .q-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(108,99,255,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .q-text {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.5;
+    flex: 1;
+  }
+
+  .q-tags {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  .tag-q { background: rgba(108,99,255,0.12); color: #a89dff; border: 1px solid rgba(108,99,255,0.2); }
+  .tag-r { background: rgba(52,211,153,0.1); color: #34d399; border: 1px solid rgba(52,211,153,0.2); }
+  .tag-p { background: rgba(74,144,217,0.1); color: #4a90d9; border: 1px solid rgba(74,144,217,0.2); }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    padding: 14px 16px;
+    resize: vertical;
+    transition: border-color 0.2s, background 0.2s;
+    outline: none;
+    min-height: 90px;
+  }
+
+  input[type="text"] { min-height: unset; }
+
+  textarea:focus, input[type="text"]:focus {
+    border-color: var(--accent);
+    background: rgba(108,99,255,0.04);
+  }
+
+  textarea::placeholder, input::placeholder { color: #3a3f5c; }
+
+  .hint {
+    font-size: 12px;
+    color: #4a4f6a;
+    margin-top: 8px;
+    line-height: 1.5;
+    display: flex;
+    gap: 6px;
+  }
+
+  .hint::before { content: '→'; color: var(--accent); flex-shrink: 0; }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, var(--accent), transparent);
+    opacity: 0.2;
+    margin: 36px 0 28px;
+  }
+
+  /* BOTÃO GERAR */
+  .btn-generate {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 24px rgba(108,99,255,0.35);
+    margin-top: 36px;
+  }
+
+  .btn-generate:hover {
+    opacity: 0.92;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(108,99,255,0.5);
+  }
+
+  .btn-generate:active { transform: translateY(0); }
+
+  /* RESULTADO */
+  #resultado {
+    display: none;
+    margin-top: 40px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .result-card {
+    background: var(--card);
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 0 40px rgba(108,99,255,0.1);
+  }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .result-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--success);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .result-title::before {
+    content: '✓';
+    width: 22px;
+    height: 22px;
+    background: rgba(52,211,153,0.15);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+  }
+
+  .btn-copy {
+    background: var(--accent-soft);
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: 8px;
+    color: var(--accent);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-copy:hover { background: rgba(108,99,255,0.15); }
+  .btn-copy.copied { color: var(--success); border-color: rgba(52,211,153,0.4); background: rgba(52,211,153,0.08); }
+
+  #output-text {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: #c5c8e8;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 500px;
+    overflow-y: auto;
+  }
+
+  .copy-note {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 14px;
+    text-align: center;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-icon">A</div>
+    <div class="logo-name">AUTRIX</div>
+    <span class="beta-badge">Beta</span>
+  </div>
+  <div class="topbar-right">Briefing · Agente de Atendimento</div>
+</div>
+
+<div class="progress-bar">
+  <div class="progress-fill" id="progressFill"></div>
+</div>
+
+<div class="container">
+
+  <div class="hero">
+    <div class="hero-eyebrow">Novo Projeto</div>
+    <h1>Briefing do<br>Agente de Atendimento</h1>
+    <p class="hero-sub">Preencha as perguntas abaixo para que possamos construir um agente personalizado para o seu negócio. Ao finalizar, um resumo será gerado automaticamente para envio.</p>
+  </div>
+
+  <div class="steps-nav" id="stepsNav"></div>
+
+  <!-- BLOCO 1 -->
+  <div class="section-header" style="animation-delay:0.1s">
+    <div class="section-icon">🏢</div>
+    <div>
+      <div class="section-title">Identidade & Contexto</div>
+      <div class="section-desc">Quem é o agente e o que representa</div>
+    </div>
+  </div>
+
+  <div class="card" style="animation-delay:0.15s">
+    <div class="q-header">
+      <div class="q-num">01</div>
+      <div class="q-text">Qual é o nome do agente e qual empresa ou serviço ele representa? Como você quer que ele se apresente ao cliente?</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-q">Qualificação</span></div>
+    <textarea id="q1" placeholder="Ex: Júlia, consultora de atendimento do Colégio Objetivo Infantil..." oninput="updateProgress()"></textarea>
+    <div class="hint">O nome humanizado e a apresentação já entregam o valor principal da empresa.</div>
+  </div>
+
+  <div class="card" style="animation-delay:0.2s">
+    <div class="q-header">
+      <div class="q-num">02</div>
+      <div class="q-text">Quais são os principais produtos, serviços ou soluções oferecidos? Existe algum que gera mais dúvidas ou mais interesse? Informe também quais redes sociais o negócio possui e os respectivos links ou @.</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-q">Qualificação</span></div>
+    <textarea id="q2" placeholder="Liste os serviços ou produtos principais e destaque o mais procurado. Ex: Instagram @empresa, site www.empresa.com.br..." oninput="updateProgress()"></textarea>
+    <div class="hint">Identificar o produto estrela ajuda a preparar os argumentos de valor do agente. As redes sociais permitem que o agente direcione o cliente para conteúdos e reforços de credibilidade durante a conversa.</div>
+  </div>
+
+  <div class="card" style="animation-delay:0.25s">
+    <div class="q-header">
+      <div class="q-num">03</div>
+      <div class="q-text">Quem é o perfil ideal do cliente que você quer atrair? Existe algum perfil que chega mas não converte bem?</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-q">Qualificação</span><span class="tag tag-r">Retenção</span></div>
+    <textarea id="q3" placeholder="Descreva o cliente ideal: faixa etária, necessidade, poder aquisitivo..." oninput="updateProgress()"></textarea>
+    <div class="hint">Essa resposta define a temperatura do lead (quente, morno, frio) e adapta a abordagem.</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- BLOCO 2 -->
+  <div class="section-header" style="animation-delay:0.3s">
+    <div class="section-icon">🎯</div>
+    <div>
+      <div class="section-title">Funil & Comportamento do Lead</div>
+      <div class="section-desc">Como o cliente chega e como ele deve avançar</div>
+    </div>
+  </div>
+
+  <div class="card" style="animation-delay:0.35s">
+    <div class="q-header">
+      <div class="q-num">04</div>
+      <div class="q-text">Qual é a primeira coisa que a maioria dos clientes pergunta ao entrar em contato? O que mais interrompe a conversa antes da conversão?</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-r">Retenção</span></div>
+    <textarea id="q4" placeholder="Ex: Sempre perguntam o preço logo de cara. A conversa trava quando..." oninput="updateProgress()"></textarea>
+    <div class="hint">Expõe o principal ponto de atrito do funil — o agente precisa ter resposta estruturada para esse momento.</div>
+  </div>
+
+  <div class="card" style="animation-delay:0.4s">
+    <div class="q-header">
+      <div class="q-num">05</div>
+      <div class="q-text">Como você quer que o agente lide com perguntas sobre preço? Ele pode informar valores diretamente ou deve conduzir antes para outro passo?</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-r">Retenção</span><span class="tag tag-p">Preço</span></div>
+    <textarea id="q5" placeholder="Ex: Prefiro que ele ancora o valor antes de falar o preço e convide para uma visita..." oninput="updateProgress()"></textarea>
+    <div class="hint">O modelo mais eficaz: ancorar valor → contextualizar o investimento → propor próximo passo.</div>
+  </div>
+
+  <div class="card" style="animation-delay:0.45s">
+    <div class="q-header">
+      <div class="q-num">06</div>
+      <div class="q-text">Qual é o próximo passo desejado após o primeiro contato? (Ex: visita presencial, agendamento, envio de proposta, ligação com consultor)</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-r">Retenção</span></div>
+    <textarea id="q6" placeholder="Descreva o CTA ideal e alternativas caso o cliente não aceite de imediato..." oninput="updateProgress()"></textarea>
+    <div class="hint">Todo atendimento precisa de um encerramento com direção clara — o agente nunca deve deixar o cliente sem saber o que fazer a seguir.</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- BLOCO 3 -->
+  <div class="section-header" style="animation-delay:0.5s">
+    <div class="section-icon">🎭</div>
+    <div>
+      <div class="section-title">Personalidade & Tom</div>
+      <div class="section-desc">Como o agente deve se comunicar</div>
+    </div>
+  </div>
+
+  <div class="card" style="animation-delay:0.55s">
+    <div class="q-header">
+      <div class="q-num">07</div>
+      <div class="q-text">Qual deve ser o tom da conversa? Escolha ou descreva: formal / meio formal / informal / acolhedor / consultivo / direto / empático.</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-r">Retenção</span></div>
+    <textarea id="q7" placeholder="Ex: Acolhedor e consultivo, meio formal. Não muito seco, mas também não informal demais..." oninput="updateProgress()"></textarea>
+    <div class="hint">O tom é o DNA emocional do agente. Impacta diretamente a taxa de resposta do lead.</div>
+  </div>
+
+  <div class="card" style="animation-delay:0.6s">
+    <div class="q-header">
+      <div class="q-num">08</div>
+      <div class="q-text">Quais informações o agente precisa coletar do cliente para qualificá-lo? (Ex: localização, urgência, faixa etária, tipo de necessidade, orçamento)</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-q">Qualificação</span></div>
+    <textarea id="q8" placeholder="Liste de 3 a 4 informações essenciais para identificar o perfil do lead..." oninput="updateProgress()"></textarea>
+    <div class="hint">Monte um roteiro de qualificação invisível — as perguntas devem parecer naturais, não um formulário.</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- BLOCO 4 -->
+  <div class="section-header" style="animation-delay:0.65s">
+    <div class="section-icon">🔁</div>
+    <div>
+      <div class="section-title">Limites & Transferência</div>
+      <div class="section-desc">Quando o agente passa para um humano</div>
+    </div>
+  </div>
+
+  <div class="card" style="animation-delay:0.7s">
+    <div class="q-header">
+      <div class="q-num">09</div>
+      <div class="q-text">Em quais situações o agente deve transferir o atendimento para um humano? Como essa transição deve ser comunicada ao cliente?</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-r">Retenção</span></div>
+    <textarea id="q9" placeholder="Ex: Quando o cliente tiver objeção forte de preço ou estiver pronto para fechar..." oninput="updateProgress()"></textarea>
+    <div class="hint">A transferência humana é um momento crítico. Deve ser apresentada como upgrade, não como limitação.</div>
+  </div>
+
+  <div class="card" style="animation-delay:0.75s">
+    <div class="q-header">
+      <div class="q-num">10</div>
+      <div class="q-text">Qual é o horário de funcionamento do negócio? Em quais dias e horários há um humano disponível para receber a transferência?</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-r">Retenção</span></div>
+    <textarea id="q10" placeholder="Ex: Segunda a sexta das 9h às 18h. Sábados das 9h às 13h. Fora desse horário não há atendente disponível..." oninput="updateProgress()"></textarea>
+    <div class="hint">O agente precisa saber quando pode transferir e quando deve informar ao cliente que o atendimento humano está indisponível no momento.</div>
+  </div>
+
+  <div class="card" style="animation-delay:0.8s">
+    <div class="q-header">
+      <div class="q-num">11</div>
+      <div class="q-text">Como o atendente humano entra na conversa após a transferência? Ele assume diretamente, recebe um aviso, ou há um número/contato específico para onde o cliente é direcionado?</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-r">Retenção</span></div>
+    <textarea id="q11" placeholder="Ex: O agente envia o número do consultor e pede para o cliente aguardar. Ou: o humano assume a mesma conversa no WhatsApp..." oninput="updateProgress()"></textarea>
+    <div class="hint">Esse detalhe define a mensagem de transição — quanto mais fluida a passagem, menor a chance do lead abandonar no meio.</div>
+  </div>
+
+  <div class="card" style="animation-delay:0.85s">
+    <div class="q-header">
+      <div class="q-num">12</div>
+      <div class="q-text">Há assuntos, informações ou termos que o agente deve evitar ou nunca usar? Existe alguma promessa que ele não pode fazer?</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-r">Retenção</span><span class="tag tag-q">Qualificação</span></div>
+    <textarea id="q12" placeholder='Ex: Nunca dizer "o mais barato" ou "garantido". Não revelar tabela de preços completa. Não falar sobre concorrentes...' oninput="updateProgress()"></textarea>
+    <div class="hint">Definir os limites do agente protege a reputação da empresa e evita compromissos que só um humano pode assumir.</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- BLOCO 5 -->
+  <div class="section-header" style="animation-delay:0.9s">
+    <div class="section-icon">🧠</div>
+    <div>
+      <div class="section-title">Conhecimento &amp; Objeções</div>
+      <div class="section-desc">O que o agente precisa saber para responder bem</div>
+    </div>
+  </div>
+
+  <div class="card" style="animation-delay:0.95s">
+    <div class="q-header">
+      <div class="q-num">13</div>
+      <div class="q-text">Qual é o nome do atendente humano que recebe a transferência? E por onde costumam chegar os leads? (Ex: Instagram, tráfego pago, indicação, site)</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-r">Retenção</span><span class="tag tag-q">Qualificação</span></div>
+    <textarea id="q13" placeholder="Ex: Atendente: Carla. Leads chegam principalmente pelo Instagram e Google Ads..." oninput="updateProgress()"></textarea>
+    <div class="hint">O nome humaniza a transferência e evita estranhamento. A origem do lead ajuda o agente a calibrar o contexto da primeira mensagem.</div>
+  </div>
+
+  <div class="card" style="animation-delay:1.0s">
+    <div class="q-header">
+      <div class="q-num">14</div>
+      <div class="q-text">Quais são as 3 a 5 objeções mais comuns que os clientes levantam? E qual costuma ser a resposta mais eficaz para cada uma?</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-r">Retenção</span></div>
+    <textarea id="q14" placeholder="Ex: &apos;Está caro&apos; → reforçar o diferencial exclusivo e sugerir outra modalidade. &apos;Vou pensar&apos; → criar urgência leve sem pressionar..." oninput="updateProgress()"></textarea>
+    <div class="hint">Objeções mapeadas evitam que o agente improvise em momentos críticos — e são a base do contorno estruturado no System Message.</div>
+  </div>
+
+  <div class="card" style="animation-delay:1.05s">
+    <div class="q-header">
+      <div class="q-num">15</div>
+      <div class="q-text">Existe algum material de apoio disponível? (Ex: tabela de preços, catálogo, FAQ, cardápio, lista de produtos com valores) Se sim, descreva ou anexe junto a este briefing.</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-q">Qualificação</span></div>
+    <textarea id="q15" placeholder="Ex: Tenho uma tabela de planos em PDF. Tenho um FAQ com 20 perguntas frequentes. Não tenho nada formalizado ainda..." oninput="updateProgress()"></textarea>
+    <div class="hint">Materiais existentes se tornam a base de conhecimento (RAG) do agente — quanto mais completo, menor a chance de ele inventar ou errar uma informação.</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- BLOCO 6 -->
+  <div class="section-header" style="animation-delay:1.1s">
+    <div class="section-icon">🔔</div>
+    <div>
+      <div class="section-title">Follow-up Automático</div>
+      <div class="section-desc">Somente se este serviço estiver contratado</div>
+    </div>
+  </div>
+
+  <div class="card" style="animation-delay:1.15s">
+    <div class="q-header">
+      <div class="q-num">16</div>
+      <div class="q-text">⚠️ Preencha apenas se o serviço de follow-up automático estiver contratado. Quantas tentativas deseja? Qual o intervalo entre elas? E qual o tom de cada mensagem?</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-r">Retenção</span></div>
+    <textarea id="q16" placeholder="Ex: 3 tentativas. 1ª após 2h (leve), 2ª após 24h (urgência suave), 3ª após 48h (saída honrosa). Se não contratado, deixe em branco." oninput="updateProgress()"></textarea>
+    <div class="hint">Sem workflow de follow-up ativo no N8N, essa configuração não entra no System Message — evita tokens desnecessários a cada chamada.</div>
+  </div>
+
+  <button class="btn-generate" onclick="gerarResumo()">⚡ Gerar Resumo para Envio</button>
+
+  <!-- RESULTADO -->
+  <div id="resultado">
+    <div class="result-card">
+      <div class="result-header">
+        <div class="result-title">Briefing gerado com sucesso</div>
+        <button class="btn-copy" id="btnCopy" onclick="copiarTexto()">Copiar tudo</button>
+      </div>
+      <pre id="output-text"></pre>
+      <div class="copy-note">Copie o texto acima e envie por WhatsApp ou e-mail para a Autrix.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const total = 16;
+
+  function updateProgress() {
+    let filled = 0;
+    for (let i = 1; i <= total; i++) {
+      if (document.getElementById('q' + i).value.trim().length > 0) filled++;
+    }
+    const pct = (filled / total) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+
+    // dots
+    const nav = document.getElementById('stepsNav');
+    nav.innerHTML = '';
+    for (let i = 1; i <= total; i++) {
+      const dot = document.createElement('div');
+      const val = document.getElementById('q' + i).value.trim();
+      dot.className = 'step-dot' + (val.length > 0 ? ' done' : '');
+      dot.title = 'Pergunta ' + i;
+      dot.onclick = () => document.getElementById('q' + i).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      nav.appendChild(dot);
+    }
+  }
+
+  function gerarResumo() {
+    const labels = [
+      'Nome e apresentação do agente',
+      'Produtos e serviços principais',
+      'Perfil ideal do cliente',
+      'Primeira pergunta / ponto de atrito',
+      'Política de preço',
+      'Próximo passo desejado (CTA)',
+      'Tom da conversa',
+      'Informações para qualificação',
+      'Gatilhos de transferência humana',
+      'Horário de funcionamento',
+      'Canal e forma de transferência',
+      'Limites, termos proibidos e informações sensíveis',
+      'Nome do atendente humano e origem do lead',
+      'Objeções mais comuns',
+      'Material de apoio (FAQ, catálogo, objeções mapeadas)',
+      'Follow-up automático (somente se contratado)'
+    ];
+
+    let texto = '━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
+    texto += '   AUTRIX · BRIEFING DO AGENTE\n';
+    texto += '━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n';
+
+    for (let i = 1; i <= total; i++) {
+      const val = document.getElementById('q' + i).value.trim();
+      texto += `[${String(i).padStart(2,'0')}] ${labels[i-1]}\n`;
+      texto += val ? val : '(não respondido)';
+      texto += '\n\n';
+    }
+
+    texto += '━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
+    texto += 'Gerado via Autrix · autrix.com.br\n';
+
+    document.getElementById('output-text').textContent = texto;
+    document.getElementById('resultado').style.display = 'block';
+    document.getElementById('resultado').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function copiarTexto() {
+    const text = document.getElementById('output-text').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('btnCopy');
+      btn.textContent = '✓ Copiado!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copiar tudo';
+        btn.classList.remove('copied');
+      }, 2500);
+    });
+  }
+
+  // init dots
+  updateProgress();
+</script>
+</body>
+</html>
